@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Drives the built page in Chromium. Usage: node tests/browser.mjs [page.html] [screenshot folder] */
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
@@ -152,8 +152,17 @@ try {
   ok(await p.locator('.forgrown:visible, .samples:visible, .quizbox:visible').count() === 0, 'Kids mode hides grown-up lessons, sample list and quiz');
   await openAll('.forkids', 6);
   await p.click('#reset'); const kidStories = await playAll();
-  ok(kidStories.length === 9 && !/bank|crypto|work email/i.test(kidStories.join(' ')) && /best choice 3 of 9/.test(await text(p, '#score')), 'Kids game has nine balanced, age-fit scenes');
-  await p.click('#reset'); await p.click('[data-pick=check]'); ok(/grown-up/.test(await text(p, '#reveal')), 'Kids results say show a grown-up');
+  ok(kidStories.length === 9 && !/bank|crypto|work email/i.test(kidStories.join(' ')) && /All done/.test(await text(p, '#score')), 'Kids game has nine age-fit scenes and no score');
+  await p.click('#reset'); let marked = 0;
+  while (await p.locator('#choices').isVisible()) { await p.click('[data-pick=check]'); if (/A better choice/.test(await text(p, '#reveal'))) marked++; assert.ok(/grown-up/.test(await text(p, '#reveal'))); await p.click('#next'); }
+  ok(marked === 0, 'a child who asks first is never marked wrong');
+  ok(await p.locator('#whatnow').isVisible() && /not in trouble/.test(await text(p, '#whatnow')) && !/bank/.test(await text(p, '#whatnow')), 'Kids get simple after-scan help');
+  await p.selectOption('#view', 'standard'); await p.click('#reset'); await p.click('[data-pick=leave]');
+  ok(!await p.locator('#reveal .card').isVisible() && await p.locator('#reveal summary').isVisible(), 'the scene answer leads and the code result is folded away');
+  await p.locator('#lesson-sticker').evaluate(d => d.open = true); await p.click('#lesson-sticker [data-sample]'); await p.waitForSelector('#lessonnote:not([hidden])');
+  ok(/Sticker on top/.test(await text(p, '#lessonnote')), 'a lesson sample keeps the lesson advice beside the result');
+  ok(await p.evaluate(() => !!(document.querySelector('.quizbox').compareDocumentPosition(document.querySelector('.how')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the check comes before the teaching');
+  await p.selectOption('#view', 'kids');
   await p.evaluate(() => location.hash = 'facilitator'); ok(!await p.locator('#facilitator').isVisible(), 'facilitator page stays closed in Kids mode');
   await p.evaluate(() => location.hash = '');
   console.log('printables');

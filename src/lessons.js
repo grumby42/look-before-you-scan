@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Lesson cards (plan sections 4a to 4c). One idea each. A statement of fact about the world carries a source.
    group: type = a row of 4a, trick = a row of 4b, note = 4c. sample: a harmless fixture, by name. */
 const SCAN_SOURCES = {

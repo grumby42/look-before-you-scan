@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Rule engine tests: every fixture, coverage, sample safety and random hostile text. */
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';

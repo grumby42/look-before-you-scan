@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Spot the trap. best: go = scan it, check = check first, leave = walk away. who: adult, kid or both.
    Each game draws the same number of each answer, so no single button wins. */
 const SCAN_ROUNDS = [

@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Page behaviour. Decoded content only ever reaches the page through textContent. */
 {
   'use strict';
@@ -157,7 +157,7 @@
     $('results').focus({ preventScroll: true });
     $('answer').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-  function clear() { shown = []; draw(); }
+  function clear() { shown = []; $('lessonnote').hidden = true; draw(); }
 
   async function readFile(file) {
     stopCamera(); clear();
@@ -285,7 +285,11 @@
   $('try').addEventListener('click', trySample);
   for (const b of document.querySelectorAll('[data-sample]')) b.addEventListener('click', () => {
     $('pick').selectedIndex = SCAN_SAMPLES.findIndex(s => s.name === b.dataset.sample);
-    trySample();
+    const l = SCAN_LESSONS.find(x => 'lesson-' + x.id === b.closest('details').id);
+    trySample().then(() => {
+      $('lessonnote').textContent = 'From the lesson "' + l.title + '": ' + l.move + ' The result below only reads the code. It cannot see stickers, stories or who gave it to you.';
+      $('lessonnote').hidden = false;
+    });
   });
   $('again').addEventListener('click', () => { clear(); $('sampleart').replaceChildren(); say('Ready for another code.'); $(kids() ? 'view' : 'choose').focus(); scrollTo(0, 0); });
   const setView = v => { $('view').value = v; if (!$('view').value) $('view').value = 'standard'; document.body.dataset.view = document.documentElement.dataset.view = view(); if (kids()) { stopCamera(); reading++; } };
@@ -320,7 +324,7 @@
     const r = SCAN_ROUNDS[game.order[game.turn]];
     $('reveal').replaceChildren(); $('next').hidden = true; $('choices').hidden = !r; $('again-missed').hidden = !!r || !game.missed.length; $('newgame').hidden = !!r;
     for (const b of $('choices').children) { b.disabled = false; b.textContent = LABELS[player()][b.dataset.pick]; }
-    $('score').textContent = r ? 'Scene ' + (game.turn + 1) + ' of ' + game.order.length + '. ' + game.right + ' best choices so far.' : 'All done. You made the best choice ' + game.right + ' of ' + game.order.length + ' times.';
+    $('score').textContent = r ? 'Scene ' + (game.turn + 1) + ' of ' + game.order.length + '.' + (kids() ? '' : ' ' + game.right + ' best choices so far.') : kids() ? 'All done. Well done for thinking first.' : 'All done. You made the best choice ' + game.right + ' of ' + game.order.length + ' times.';
     if (!r) return $('round').replaceChildren();
     const art = el('div', 'art'); art.append(new DOMParser().parseFromString(SCAN_SCENES[r.scene].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml').documentElement);
     $('round').replaceChildren(art, el('p', 'story', r.story));
@@ -328,11 +332,16 @@
   function choose(pick) {
     const index = game.order[game.turn], r = SCAN_ROUNDS[index]; if (!r || !$('next').hidden) return;
     for (const b of $('choices').children) b.disabled = true;
-    if (pick === r.best) game.right++; else game.missed.push(index);
-    const verdict = el('div', 'act'); verdict.append(el('h4', '', pick === r.best ? 'Good choice.' : 'A better choice: ' + LABELS[player()][r.best] + '.'), el('p', '', r.why));
-    $('reveal').replaceChildren(verdict, card({ text: SCAN_FIXTURES.find(f => f.name === r.sample).text }, 0, 1));
+    const good = pick === r.best || (kids() && pick === 'check');
+    if (good) game.right++; else game.missed.push(index);
+    const verdict = el('div', 'act');
+    verdict.append(el('h4', '', good ? (pick === r.best ? 'Good choice.' : 'Asking is always a good choice.') : 'A better choice: ' + LABELS[player()][r.best] + '.'), el('p', '', (pick === r.best ? '' : good ? 'For this one you could also pick: ' + LABELS[player()][r.best] + '. ' : '') + r.why));
+    if (kids()) verdict.append(el('p', '', 'Show a grown-up before you scan a real code.'));
+    const more = el('details', 'codeonly');
+    more.append(el('summary', '', 'What the code alone shows'), el('p', '', 'The page only reads the code. It cannot see stickers, stories or who gave it to you.'), card({ text: SCAN_FIXTURES.find(f => f.name === r.sample).text }, 0, 1));
+    $('reveal').replaceChildren(verdict, more);
     game.turn++; keep(); $('next').hidden = false;
-    $('score').textContent = game.right + ' best choices out of ' + game.turn + '.';
+    $('score').textContent = kids() ? 'Scene ' + game.turn + ' of ' + game.order.length + ' done.' : game.right + ' best choices out of ' + game.turn + '.';
     verdict.tabIndex = -1; verdict.focus();
   }
   for (const b of $('choices').children) b.addEventListener('click', () => choose(b.dataset.pick));

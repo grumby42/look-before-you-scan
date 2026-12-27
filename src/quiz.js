@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Before-and-after check. Each question: text, three answers, index of the best one. */
 const SCAN_QUIZ = [
   ['A code on a parking meter looks like a sticker. What do you do?', ['Scan it and read the page', 'Pay another way', 'Pay only a small amount'], 1],

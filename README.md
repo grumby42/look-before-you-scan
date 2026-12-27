@@ -50,4 +50,4 @@ One sign-in pattern (`wa.me/settings/linked_devices`) is not confirmed by its ma
 
 By Ted Gransbury. Made with AI assistance (Claude). MIT license. QR reading by [jsQR](https://github.com/cozmo/jsQR) 1.4.0, Apache License 2.0, included in `vendor/` and changed at build time to report codes it cannot fully read (see `build.mjs`).
 
-Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z
+Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z

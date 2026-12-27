@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Assembles index.html and stamps every generated file. Usage: node build.mjs [output folder]
    With no folder it writes dist/index.html. With a folder it ships stamped copies of everything there. */
 import { readFileSync as read, writeFileSync, mkdirSync, rmSync } from 'node:fs';

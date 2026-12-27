@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Look Before You Scan: classifier and rule engine.
    Pure functions. No page access, no network, no storage. Input is always treated as hostile text. */
 const SCAN = (() => {
@@ -167,7 +167,7 @@ const SCAN = (() => {
     login:    { name: 'Sign-in or device-link request', does: 'Approve a sign-in, or connect another device to one of your accounts.', act: 'Do not scan it with your phone unless you started this sign-in yourself, just now, on a device in front of you.' },
     passkey:  { name: 'Passkey sign-in', does: 'Use a passkey on your phone to sign in on a nearby computer.', act: 'Continue only if you started this sign-in yourself, just now, on the computer in front of you.' },
     inline:   { name: 'Page or program stored inside the code', does: 'Try to show a page that has no website behind it, or run a small program. Phones differ in whether they allow this.', act: 'Do not open it. There is no address to check.' },
-    wifi:     { name: 'Wi-Fi network', does: 'Offer to join a Wi-Fi network.', act: 'Ask the staff or the owner for the network name before you join. Do not bank or shop on a network you do not know.' },
+    wifi:     { name: 'Wi-Fi network', does: 'Offer to join a Wi-Fi network.', act: 'Ask the staff or the owner for the network name before you join.' },
     sms:      { name: 'Text message', does: 'Open a text message with the number and words already filled in.', act: 'Do not press send unless you know the number and why you are texting it.' },
     tel:      { name: 'Phone call', does: 'Offer to dial a phone number.', act: 'Do not call it. Use the number on your card, your bill or the official website.' },
     email:    { name: 'Email', does: 'Open an email with the address, and perhaps the words, already filled in.', act: 'Do not press send unless you know who will receive it.' },
@@ -312,8 +312,8 @@ const SCAN = (() => {
     { id: 'LINE-01', applies_to: ['link', 'app', 'payment'], severity: 'caution', test: p => !!p.lines, say: { plain: 'The link is split over more than one line. Your phone may read it differently from this page.', analyst: 'Line breaks or tabs inside a link payload. Each address found is checked.' } },
     { id: 'READ-01', applies_to: Object.keys(TYPES), severity: 'caution', test: p => !!p.partial, say: { plain: 'This page could not read all of this code or picture. Something may be missing.', analyst: 'Unsupported QR mode (linked set or FNC1) or the decoder ran out of time.' } },
     { id: 'DATA-01', applies_to: ['inline'], severity: 'warning', test: () => true, say: { plain: 'The page is hidden inside the code itself, so there is no website name to check.', analyst: 'data:, javascript: or another local-content scheme.' } },
-    { id: 'WIFI-01', applies_to: ['wifi'], severity: 'warning', test: () => true, say: { plain: 'This would connect your phone to someone else’s network. The owner could watch or redirect what you do.', analyst: 'Wi-Fi join request.' } },
-    { id: 'WIFI-02', applies_to: ['wifi'], severity: 'warning', test: p => (p.security === 'NOPASS' || p.security === 'WEP' || !p.hasPassword) && { why: 'Security: ' + (p.security === 'NOPASS' ? 'none' : p.security) }, say: { plain: 'The network has no password, or uses old protection that is easy to break.', analyst: 'Open network, WEP, or no password supplied.' } },
+    { id: 'WIFI-01', applies_to: ['wifi'], severity: 'caution', test: () => true, say: { plain: 'This would connect your phone to a network. Check who runs it before you join.', analyst: 'Wi-Fi join request.' } },
+    { id: 'WIFI-02', applies_to: ['wifi'], severity: 'caution', test: p => (p.security === 'NOPASS' || p.security === 'WEP' || !p.hasPassword) && { why: 'Security: ' + (p.security === 'NOPASS' ? 'none' : p.security) }, say: { plain: 'The network has no password, or uses old protection. Make sure you know who runs it.', analyst: 'Open network, WEP, or no password supplied.' } },
     { id: 'MSG-01', applies_to: ['sms', 'email'], severity: 'caution', test: () => true, say: { plain: 'Someone else wrote this message for you to send. Sending it tells them your number or address is real.', analyst: 'Pre-addressed message. Check for paid short codes and reply harvesting.' } },
     { id: 'TEL-01', applies_to: ['tel', 'sms'], severity: 'caution', test: p => { const n = p.number.replace(/[^\d+]/g, ''); if (p.type === 'sms') return /^\d{3,6}$/.test(n) && { why: 'Short code ' + n }; return { why: /^(?:\+?1)?900\d{7}$/.test(n) ? 'Premium-rate number' : /^(?:\+(?!1)|00|011)/.test(n) ? 'International number' : 'Number supplied by the code' }; }, say: { plain: 'The number comes from the code, so you cannot tell who will answer or what it will cost.', analyst: 'Phone number or short code supplied by the payload.' } },
     { id: 'TEL-02', applies_to: ['tel'], severity: 'warning', test: p => /[*#]/.test(p.number) && { why: clip(p.number, 60) }, say: { plain: 'This is not a normal number. Codes with * or # can change phone settings, such as sending your calls to someone else.', analyst: 'Dial string contains * or #, as used by carrier and device control codes.' } },
@@ -356,7 +356,7 @@ const SCAN = (() => {
     'URL-04': 'The real address is hidden.', 'URL-05': 'The start of the address is fake.', 'URL-06': 'A big name is used by another site.',
     'URL-07': 'The link carries a lot of extra data.', 'URL-08': 'It may install something.', 'URL-09': 'The address has an odd ending.',
     'URL-10': 'The name is almost right, but not quite.', 'URL-11': 'It may send you on to another site.', 'DATA-01': 'There is no web address to check.',
-    'WIFI-01': 'The owner of the network could watch you.', 'WIFI-02': 'The network is not well locked.', 'MSG-01': 'A stranger wrote the message.',
+    'WIFI-01': 'Check who runs this network.', 'WIFI-02': 'The network is not locked well.', 'MSG-01': 'A stranger wrote the message.',
     'TEL-01': 'You cannot tell who will answer.', 'TEL-02': 'It could change your phone settings.', 'CARD-01': 'It uses a name you might trust.',
     'OTP-01': 'The maker of the code knows its secret.', 'PAY-01': 'Money sent this way may not come back.', 'APP-01': 'It could change your phone.',
     'LOGIN-01': 'A stranger could get into your account.', 'PASSKEY-01': 'Only say yes if you started it.', 'TXT-01': 'There is a link or number inside.',

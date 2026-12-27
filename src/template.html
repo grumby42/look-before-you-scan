@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z -->
+<!-- Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -43,10 +43,14 @@
     <p id="kidnote" class="act">Kids mode uses practice codes only. Ask a grown-up before you scan a real one.</p>
     <p id="status" role="status" aria-live="polite">Choose a photo, use the camera, or try a training sample.</p>
     <label class="switch">Show results for <select id="view"><option value="standard">Everyone</option><option value="kids">Kids</option><option value="senior">Seniors (large type)</option><option value="family">Families</option><option value="analyst">Analysts (technical)</option></select></label>
+    <p id="lessonnote" class="act" hidden></p>
     <div id="results" tabindex="-1" role="region" aria-label="Results"></div>
     <button id="again" class="solid" type="button" hidden>Check another code</button>
   </div>
-  <section class="how"><h2>Three rules for any code</h2><ol><li>Who put this here?</li><li>Read the address before you tap.</li><li>Never type a password, pay, or install after a scan. If you are unsure, ask someone.</li></ol></section>
+  <section class="quizbox" aria-labelledby="quizh"><h2 id="quizh">Check what you know</h2><p id="quizsay" role="status"></p>
+    <form id="quiz"><div id="questions"></div><button id="quizgo" class="solid" type="submit">Save my starting score</button></form>
+    <button type="button" id="quizreset" class="plain">Start the check over</button></section>
+  <section class="how"><h2>Three rules for any code</h2><ol><li>Who put this here?</li><li>Read the address before you tap.</li><li>Do not sign in, approve, pay or install from a code unless you know who made it. If you are unsure, ask someone.</li></ol></section>
   <section class="after"><h2>What happens after you tap</h2>
     <p>A QR code cannot collect anything by itself. It is printed text. The risk starts when you open what it points to. The screens below are drawings. Nothing here asks your phone for anything or reads anything about you.</p>
     <ol class="stages">
@@ -55,11 +59,21 @@
       <li><h3>If you type it in</h3><div class="mock" role="img" aria-label="Drawing of a form asking for a password and card number"><b>Sign in to continue</b><em>Password</em><em>Card number</em></div><p>Names, passwords, card numbers and one-time codes go straight to whoever made the page. Close it.</p></li>
       <li><h3>If you install something</h3><div class="mock" role="img" aria-label="Drawing of a pop-up offering to install an app"><b>Install "Example Tracker"?</b><span>Cancel</span><span>Install</span></div><p>An app can ask for much more, such as contacts, messages and files. Never install from a code.</p></li>
     </ol>
-    <p><strong>Already tapped Allow?</strong> Close the page. Open your browser's site settings and remove the permission. If you typed a password, change it. If you gave card details, call your bank.</p>
   </section>
-  <section class="quizbox" aria-labelledby="quizh"><h2 id="quizh">Check what you know</h2><p id="quizsay" role="status"></p>
-    <form id="quiz"><div id="questions"></div><button id="quizgo" class="solid" type="submit">Save my starting score</button></form>
-    <button type="button" id="quizreset" class="plain">Start the check over</button></section>
+  <section class="whatnow" id="whatnow"><h2>Already scanned? What to do now</h2>
+    <p class="grownup">Tell a grown-up. You are not in trouble.</p>
+    <ul class="forgrown">
+      <li><strong>You tapped Allow:</strong> close the page, then remove the permission in your browser's site settings.</li>
+      <li><strong>You signed in or linked a device by scan:</strong> open that app's list of linked devices or sessions. Remove any you do not know.</li>
+      <li><strong>You typed a password:</strong> change it, and change it anywhere else you used it. Turn on two-step sign-in.</li>
+      <li><strong>You paid by card or bank:</strong> call your bank or card company now and ask them to reverse it.</li>
+      <li><strong>You paid by gift card, crypto or cash:</strong> contact the card company, the machine or exchange operator, or the delivery service right away.</li>
+      <li><strong>You installed something:</strong> remove it, run a security scan, then change your passwords.</li>
+      <li><strong>You gave your Social Security number:</strong> go to IdentityTheft.gov.</li>
+      <li><strong>Report it:</strong> in the US, ReportFraud.ftc.gov or ic3.gov.</li>
+    </ul>
+    <p class="src">Source: <a href="https://consumer.ftc.gov/articles/what-do-if-you-were-scammed" rel="noreferrer noopener" target="_blank">FTC, what to do if you were scammed</a></p>
+  </section>
   <section class="game" aria-labelledby="gameh"><h2 id="gameh">Spot the trap</h2><p id="score" role="status"></p><p class="grownup">Kids: show a grown-up before you scan any real code.</p>
     <div id="round"></div><div class="row choices" id="choices" role="group" aria-label="What would you do?"><button type="button" class="solid" data-pick="go">Scan it</button><button type="button" class="solid" data-pick="check">Check first</button><button type="button" class="solid" data-pick="leave">Walk away</button></div>
     <div id="reveal" aria-live="polite"></div>

@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Finds QR codes in raw pixels. Runs in a worker so a hostile picture can be stopped by a time limit.
    Expects jsQR to be defined first. Posts each code as it is found, then {done}. */
 const findCodes = (px, W, H, many, report) => {

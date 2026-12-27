@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 /* Fixtures: [name, payload, expected type, expected rule ids, sample?]
    sample = true  : harmless, uses reserved names and numbers only, drawn as a labeled picture in the page.
    sample = false : text-only test vector. It is never drawn as a code, because it uses a live format or service name. */

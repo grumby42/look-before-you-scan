@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
+/* Build SCAN-20261227-0623Z | Stamped 2026-12-27T06:23:36Z */
 :root{color-scheme:light dark;--bg:#fff;--ink:#10203a;--soft:#4a5a73;--line:#c9d3e2;--panel:#eef3fb;--sign:#0b4dba;--sticker:#c4320a;--stop:#b3180f;--stopbg:#fdeceA;--care:#7a4a00;--carebg:#fff3d6;--calm:#0b4dba;--calmbg:#e8f0ff}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1626;--ink:#eef3fb;--soft:#b3c0d6;--line:#34435e;--panel:#17233a;--stop:#ff9d92;--stopbg:#3f1512;--care:#ffd27a;--carebg:#3a2a08;--calm:#a9c8ff;--calmbg:#152c56}}
 *{box-sizing:border-box;min-width:0}
@@ -61,6 +61,8 @@ body[data-view=kids] .flags li{grid-template-columns:minmax(0,1fr)}
 .art svg{width:min(100%,240px);display:block}.story{font-size:1.15em;font-weight:600;max-width:34em}
 .game .row{margin-block:12px}.game .card{margin-top:14px}.choices button{flex:1 1 140px}button:disabled{opacity:.55;cursor:default}
 .plain{background:transparent;color:var(--ink);border-color:var(--soft)}
+.codeonly{margin-top:14px}.codeonly summary{font-weight:700}.codeonly .card{margin-top:8px}
+.whatnow{margin-top:40px}.whatnow h2{font-size:1.35rem;margin:0 0 6px}.whatnow li{margin-bottom:8px}
 .forkids{display:none}body[data-view=kids] .forkids{display:block}body[data-view=kids] :is(.forgrown,.samples,.quizbox){display:none}
 .quizbox{margin-top:40px}.quizbox h2{font-size:1.35rem;margin:0 0 6px}
 fieldset{border:2px solid var(--line);border-radius:12px;margin:0 0 14px;padding:8px 14px}legend{font-weight:700;padding:0 4px}
