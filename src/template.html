@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z -->
+<!-- Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -57,10 +57,13 @@
     </ol>
     <p><strong>Already tapped Allow?</strong> Close the page. Open your browser's site settings and remove the permission. If you typed a password, change it. If you gave card details, call your bank.</p>
   </section>
+  <section class="quizbox" aria-labelledby="quizh"><h2 id="quizh">Check what you know</h2><p id="quizsay" role="status"></p>
+    <form id="quiz"><div id="questions"></div><button id="quizgo" class="solid" type="submit">Save my starting score</button></form>
+    <button type="button" id="quizreset" class="plain">Start the check over</button></section>
   <section class="game" aria-labelledby="gameh"><h2 id="gameh">Spot the trap</h2><p id="score" role="status"></p><p class="grownup">Kids: show a grown-up before you scan any real code.</p>
     <div id="round"></div><div class="row choices" id="choices" role="group" aria-label="What would you do?"><button type="button" class="solid" data-pick="go">Scan it</button><button type="button" class="solid" data-pick="check">Check first</button><button type="button" class="solid" data-pick="leave">Walk away</button></div>
     <div id="reveal" aria-live="polite"></div>
-    <div class="row"><button type="button" id="next" class="solid" hidden>Next scene</button><button type="button" id="reset" class="plain">Clear my progress</button></div></section>
+    <div class="row"><button type="button" id="next" class="solid" hidden>Next scene</button><button type="button" id="again-missed" class="solid" hidden>Play the ones you missed</button><button type="button" id="newgame" class="solid" hidden>New game</button><button type="button" id="reset" class="plain">Clear my progress</button></div></section>
   <section class="lessons"><h2>Short lessons</h2><p>Each takes under a minute. Tap one to open it.</p><p class="grownup">Kids: after each lesson, show a grown-up.</p>@lessons</section>
   <nav class="printables" aria-label="Printables"><h2>Print and share</h2><p><a href="#print-fridge">Fridge card</a> <a href="#print-family">Family rules sheet</a> <a href="#print-workshop">One-page handout</a> <a href="#facilitator">Facilitator guide</a></p></nav>
   <section class="samples"><h2>Try a training sample</h2><p id="samplenote">These codes are harmless. Every name and number in them is made up or reserved for examples.</p>

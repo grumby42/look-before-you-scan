@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z */
+/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
 /* Page behaviour. Decoded content only ever reaches the page through textContent. */
 {
   'use strict';
@@ -298,33 +298,78 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && stream) { stopCamera(); say('Camera off.'); } });
 
   /* ---------- spot the trap ---------- */
-  let turn = 0, right = 0;
-  try { const p = JSON.parse(store.get('scan-progress')); if (Number.isInteger(p.turn) && Number.isInteger(p.right) && p.turn >= 0 && p.turn <= SCAN_ROUNDS.length && p.right >= 0 && p.right <= p.turn) ({ turn, right } = p); } catch { /* no saved progress */ }
-  const keep = () => store.set('scan-progress', JSON.stringify({ turn, right }));
-  const PICK = { go: 'Scan it', check: 'Check first', leave: 'Walk away' };
+  const player = () => kids() ? 'kid' : 'adult';
+  const EACH = { adult: 4, kid: 3 };
+  const LABELS = { adult: { go: 'Scan it', check: 'Check first', leave: 'Walk away' }, kid: { go: 'OK with a grown-up', check: 'Ask first', leave: 'Walk away' } };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fits = i => SCAN_ROUNDS[i].who === 'both' || SCAN_ROUNDS[i].who === player();
+  const deal = () => shuffle(['go', 'check', 'leave'].flatMap(k => shuffle(SCAN_ROUNDS.map((r, i) => i).filter(i => fits(i) && SCAN_ROUNDS[i].best === k)).slice(0, EACH[player()])));
+  let game;
+  const key = () => 'scan-game-' + player();
+  const keep = () => store.set(key(), JSON.stringify(game));
+  function load() {
+    try {
+      const g = JSON.parse(store.get(key())), list = x => Array.isArray(x) && x.every(i => Number.isInteger(i) && i >= 0 && i < SCAN_ROUNDS.length && fits(i));
+      if (list(g.order) && list(g.missed) && g.order.length && Number.isInteger(g.turn) && g.turn >= 0 && g.turn <= g.order.length && Number.isInteger(g.right) && g.right >= 0 && g.right <= g.turn) return g;
+    } catch { /* no saved game */ }
+    return { order: deal(), turn: 0, right: 0, missed: [] };
+  }
+  const restart = order => { game = { order, turn: 0, right: 0, missed: [] }; keep(); playRound(); };
   function playRound() {
-    const r = SCAN_ROUNDS[turn];
-    $('reveal').replaceChildren(); $('next').hidden = true; $('choices').hidden = !r;
-    for (const b of $('choices').children) b.disabled = false;
-    $('score').textContent = r ? 'Scene ' + (turn + 1) + ' of ' + SCAN_ROUNDS.length + '. ' + right + ' best choices so far.' : 'All done. You made the best choice ' + right + ' of ' + SCAN_ROUNDS.length + ' times.';
+    game = game && game.who === player() ? game : { ...load(), who: player() };
+    const r = SCAN_ROUNDS[game.order[game.turn]];
+    $('reveal').replaceChildren(); $('next').hidden = true; $('choices').hidden = !r; $('again-missed').hidden = !!r || !game.missed.length; $('newgame').hidden = !!r;
+    for (const b of $('choices').children) { b.disabled = false; b.textContent = LABELS[player()][b.dataset.pick]; }
+    $('score').textContent = r ? 'Scene ' + (game.turn + 1) + ' of ' + game.order.length + '. ' + game.right + ' best choices so far.' : 'All done. You made the best choice ' + game.right + ' of ' + game.order.length + ' times.';
     if (!r) return $('round').replaceChildren();
     const art = el('div', 'art'); art.append(new DOMParser().parseFromString(SCAN_SCENES[r.scene].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml').documentElement);
     $('round').replaceChildren(art, el('p', 'story', r.story));
   }
   function choose(pick) {
-    const r = SCAN_ROUNDS[turn]; if (!r || !$('next').hidden) return;
+    const index = game.order[game.turn], r = SCAN_ROUNDS[index]; if (!r || !$('next').hidden) return;
     for (const b of $('choices').children) b.disabled = true;
-    if (pick === r.best) right++;
-    const verdict = el('div', 'act'); verdict.append(el('h4', '', pick === r.best ? 'Good choice.' : 'A better choice: ' + PICK[r.best] + '.'), el('p', '', r.why));
+    if (pick === r.best) game.right++; else game.missed.push(index);
+    const verdict = el('div', 'act'); verdict.append(el('h4', '', pick === r.best ? 'Good choice.' : 'A better choice: ' + LABELS[player()][r.best] + '.'), el('p', '', r.why));
     $('reveal').replaceChildren(verdict, card({ text: SCAN_FIXTURES.find(f => f.name === r.sample).text }, 0, 1));
-    turn++; keep(); $('next').hidden = false;
-    $('score').textContent = right + ' best choices out of ' + turn + '.';
+    game.turn++; keep(); $('next').hidden = false;
+    $('score').textContent = game.right + ' best choices out of ' + game.turn + '.';
     verdict.tabIndex = -1; verdict.focus();
   }
   for (const b of $('choices').children) b.addEventListener('click', () => choose(b.dataset.pick));
-  $('next').addEventListener('click', () => { playRound(); $('gameh').tabIndex = -1; $('gameh').focus(); });
-  $('reset').addEventListener('click', () => { turn = right = 0; keep(); playRound(); });
+  const toTop = () => { $('gameh').tabIndex = -1; $('gameh').focus(); };
+  $('next').addEventListener('click', () => { playRound(); toTop(); });
+  $('again-missed').addEventListener('click', () => { restart(shuffle([...game.missed])); toTop(); });
+  $('newgame').addEventListener('click', () => { restart(deal()); toTop(); });
+  $('reset').addEventListener('click', () => restart(deal()));
   playRound();
+
+  /* ---------- before-and-after check: only the two scores are kept, in this browser ---------- */
+  let scores = {};
+  try { const q = JSON.parse(store.get('scan-quiz')); for (const k of ['before', 'after']) if (Number.isInteger(q[k]) && q[k] >= 0 && q[k] <= SCAN_QUIZ.length) scores[k] = q[k]; } catch { /* none yet */ }
+  function drawQuiz(note) {
+    const step = scores.before === undefined ? 'before' : scores.after === undefined ? 'after' : '';
+    const n = SCAN_QUIZ.length;
+    $('quizsay').textContent = note || (step === 'before' ? 'Answer these before you learn. You will try them again later.' : step === 'after' ? 'Before: ' + scores.before + ' of ' + n + '. After the lessons and the game, answer them again.' : 'Before: ' + scores.before + ' of ' + n + '. After: ' + scores.after + ' of ' + n + '.');
+    $('quiz').hidden = !step;
+    $('quizreset').hidden = step === 'before';
+    $('quiz').reset();
+    $('quizgo').textContent = step === 'after' ? 'Check my answers again' : 'Save my starting score';
+  }
+  $('questions').append(...SCAN_QUIZ.map(([q, answers], i) => {
+    const f = el('fieldset'); f.append(el('legend', '', q));
+    answers.forEach((a, j) => { const l = el('label'), x = el('input'); x.type = 'radio'; x.name = 'q' + i; x.id = 'q' + i + '-' + j; x.value = j; x.required = true; l.append(x, ' ' + a); f.append(l); });
+    return f;
+  }));
+  $('quiz').addEventListener('submit', e => {
+    e.preventDefault();
+    const wrong = SCAN_QUIZ.map((q, i) => Number(new FormData($('quiz')).get('q' + i)) === q[2] ? null : i + 1).filter(Boolean);
+    const step = scores.before === undefined ? 'before' : 'after';
+    scores[step] = SCAN_QUIZ.length - wrong.length; store.set('scan-quiz', JSON.stringify(scores));
+    drawQuiz(step === 'after' ? 'Before: ' + scores.before + ' of ' + SCAN_QUIZ.length + '. After: ' + scores.after + ' of ' + SCAN_QUIZ.length + '.' + (wrong.length ? ' Look again at question ' + wrong.join(', ') + ': ' + wrong.map(i => SCAN_QUIZ[i - 1][1][SCAN_QUIZ[i - 1][2]]).join('; ') + '.' : '') : '');
+    $('quizsay').tabIndex = -1; $('quizsay').focus();
+  });
+  $('quizreset').addEventListener('click', () => { scores = {}; store.set('scan-quiz', '{}'); drawQuiz(); });
+  drawQuiz();
 
   /* ---------- facilitator codes and printing ---------- */
   for (const li of document.querySelectorAll('[data-show]')) {

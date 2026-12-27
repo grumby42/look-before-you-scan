@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z */
+/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
 /* Drives the built page in Chromium. Usage: node tests/browser.mjs [page.html] [screenshot folder] */
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
@@ -113,31 +113,47 @@ try {
   ok(await p.locator('.stages li').count() === 4 && await p.locator('.after button, .after input, .after a').count() === 0, 'after-you-tap lesson is drawings only, with nothing to press');
   console.log('lessons');
   await p.selectOption('#view', 'standard');
-  const names = await p.locator('[data-sample]').evaluateAll(b => b.map(x => x.dataset.sample));
-  ok(names.length === 23, '23 lesson cards open a sample');
-  for (let i = 0; i < names.length; i++) {
-    await p.locator('#lesson-' + await p.locator('[data-sample]').nth(i).evaluate(b => b.closest('details').id.slice(7))).evaluate(d => d.open = true);
-    await p.locator('[data-sample]').nth(i).click();
-    await p.waitForFunction(n => document.getElementById('pick').value === n && /in the training sample/.test(document.getElementById('status').textContent), names[i], { timeout: 30000 });
-  }
-  ok(true, 'every card sample is read and explained');
+  const openAll = async (scope, count) => {
+    const buttons = p.locator(scope + ' [data-sample]');
+    ok(await buttons.count() === count, count + ' cards open a sample in ' + scope);
+    for (let i = 0; i < count; i++) {
+      const name = await buttons.nth(i).getAttribute('data-sample');
+      await buttons.nth(i).evaluate(b => b.closest('details').open = true);
+      await buttons.nth(i).click();
+      await p.waitForFunction(n => document.getElementById('pick').value === n && /in the training sample/.test(document.getElementById('status').textContent), name, { timeout: 30000 });
+    }
+    ok(true, 'every sample in ' + scope + ' is read');
+  };
+  await openAll('.forgrown', 23);
   await p.setViewportSize({ width: 320, height: 800 });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'open cards fit a 320 pixel screen');
   await p.setViewportSize({ width: 390, height: 844 });
   if (shots) { await p.evaluate(() => document.querySelectorAll('.lesson').forEach((d, i) => d.open = i === 0)); await p.locator('.lessons').screenshot({ path: join(shots, 'lessons.png') }); }
   console.log('game');
+  const playAll = async () => { const seen = []; while (await p.locator('#choices').isVisible()) { seen.push(await text(p, '#round .story')); await p.click('[data-pick=leave]'); assert.equal(await p.locator('#reveal .card').count(), 1); await p.click('#next'); } return seen; };
   await p.click('#reset');
-  let played = 0;
-  while (await p.locator('#choices').isVisible()) { await p.click('[data-pick=leave]'); ok(await p.locator('#reveal .card').count() === 1, 'scene ' + ++played + ' reveals a result'); await p.click('#next'); }
-  ok(played >= 10 && /All done/.test(await text(p, '#score')), 'game can be finished');
+  const first = await playAll();
+  ok(first.length === 12 && /best choice 4 of 12/.test(await text(p, '#score')), 'always walking away scores only 4 of 12');
   await p.reload(); ok(/All done/.test(await text(p, '#score')), 'progress is kept');
-  await p.click('#reset'); ok(/Scene 1 of/.test(await text(p, '#score')), 'progress can be cleared');
+  await p.click('#again-missed'); ok(/Scene 1 of 8/.test(await text(p, '#score')), 'missed scenes can be replayed');
+  const orders = new Set(); for (let i = 0; i < 6; i++) { await p.click('#reset'); orders.add(await text(p, '#round .story')); }
+  ok(orders.size > 1, 'scenes are shuffled');
+  console.log('before and after check');
+  const answer = async pick => { for (let i = 0; i < 5; i++) await p.check(`#q${i}-${pick(i)}`); await p.click('#quizgo'); };
+  await answer(() => 0); ok(/Before: 2 of 5/.test(await text(p, '#quizsay')), 'starting score is saved');
+  await p.reload(); ok(/Before: 2 of 5/.test(await text(p, '#quizsay')), 'starting score survives a reload');
+  await answer(i => [1, 0, 2, 2, 0][i]); ok(/Before: 2 of 5\. After: 5 of 5/.test(await text(p, '#quizsay')), 'after score is compared');
+  await p.click('#quizreset'); ok(await p.locator('#quiz').isVisible(), 'check can be started over');
   console.log('kids');
   await p.selectOption('#view', 'kids');
   ok(!await p.locator('#choose').isVisible() && !await p.locator('#start').isVisible() && await p.locator('a[href^=http]:visible').count() === 0, 'Kids mode has no camera, photo button or outside links');
   await p.setInputFiles('#file', join(tmp, 'one.png')); await p.waitForTimeout(800);
   ok(await p.locator('#results .card').count() === 0, 'Kids mode reads no pictures');
-  await p.click('[data-pick=check]'); ok(/grown-up/.test(await text(p, '#reveal')), 'Kids results say show a grown-up');
+  ok(await p.locator('.forgrown:visible, .samples:visible, .quizbox:visible').count() === 0, 'Kids mode hides grown-up lessons, sample list and quiz');
+  await openAll('.forkids', 6);
+  await p.click('#reset'); const kidStories = await playAll();
+  ok(kidStories.length === 9 && !/bank|crypto|work email/i.test(kidStories.join(' ')) && /best choice 3 of 9/.test(await text(p, '#score')), 'Kids game has nine balanced, age-fit scenes');
+  await p.click('#reset'); await p.click('[data-pick=check]'); ok(/grown-up/.test(await text(p, '#reveal')), 'Kids results say show a grown-up');
   await p.evaluate(() => location.hash = 'facilitator'); ok(!await p.locator('#facilitator').isVisible(), 'facilitator page stays closed in Kids mode');
   await p.evaluate(() => location.hash = '');
   console.log('printables');
@@ -167,7 +183,7 @@ try {
   await p.emulateMedia({ colorScheme: 'light' });
   await p.reload(); const reached = new Set();
   for (let i = 0; i < 60; i++) { await p.keyboard.press('Tab'); reached.add(await p.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim().slice(0, 30))); }
-  ok(['choose', 'start', 'view', 'reset'].every(x => reached.has(x)), 'main controls are reachable by keyboard');
+  ok(['choose', 'start', 'view', 'reset', 'q0-0', 'quizgo'].every(x => reached.has(x)), 'main controls are reachable by keyboard');
   ok(requests.length === 0, 'zero network requests across every step ' + requests.join(' '));
   ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
   console.log(`browser: ${n} checks passed (${browser.version()})`);

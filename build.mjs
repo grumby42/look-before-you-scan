@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z */
+/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
 /* Assembles index.html and stamps every generated file. Usage: node build.mjs [output folder]
    With no folder it writes dist/index.html. With a folder it ships stamped copies of everything there. */
 import { readFileSync as read, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -33,7 +33,7 @@ const lesson = l => {
   return `<details class="lesson" id="lesson-${l.id}"><summary>${SCAN_SCENES[l.scene]}<span>${esc(l.title)}</span></summary><dl>${rows}</dl>${go}${src}</details>`;
 };
 const group = (g, h) => `<h3>${h}</h3><div class="cards">${SCAN_LESSONS.filter(l => l.group === g).map(lesson).join('')}</div>`;
-const lessons = group('trick', 'Tricks scammers use') + group('type', 'What a code can ask a phone to do') + group('note', 'Not every sign-in code is a trap');
+const lessons = `<div class="forkids">` + group('kid', 'Lessons for kids') + `</div><div class="forgrown">` + group('trick', 'Tricks scammers use') + group('type', 'What a code can ask a phone to do') + group('note', 'Not every sign-in code is a trap') + '</div>';
 const sheets = src('src/sheets.html').replace(/<!-- @stamp -->\n/, '').replace(/<\/main>/g, `<p class="stampline">Look Before You Scan. Build ${build}. Built ${utc}.</p><p class="noprint"><button type="button" class="solid printbtn">Print this</button> <a href="#">Back</a> If the button does nothing, use your browser's Print menu.</p></main>`);
 /* Changes to jsQR 1.4.0 (Apache 2.0 asks that changes be stated): it now reports "partial" when a code holds
    modes it does not decode (linked sets and FNC1), so the page never shows part of a code as if it were all of it. */
@@ -50,7 +50,7 @@ for (const [from, to] of [
 ]) { if (!from.test(qr)) throw new Error('jsQR patch no longer applies'); qr = qr.replace(from, to); }
 const decoder = (await minify(qr, { compress: true, mangle: true })).code.replace(/<\/script/gi, '<\\/script');
 const finder = stamp(src('src/worker.js'));
-const app = [src('src/core.js'), src('src/fixtures.js'), src('src/lessons.js'), src('src/rounds.js'), `const SCAN_SAMPLES = ${JSON.stringify(samples)};`, src('src/ui.js')].map(stamp).join('\n');
+const app = [src('src/core.js'), src('src/fixtures.js'), src('src/lessons.js'), src('src/rounds.js'), src('src/quiz.js'), `const SCAN_SAMPLES = ${JSON.stringify(samples)};`, src('src/ui.js')].map(stamp).join('\n');
 const css = stamp(src('src/style.css'));
 for (const s of [decoder, finder, app]) if (/<\/script|<!--/i.test(s)) throw new Error('A script contains text that would break the page');
 const csp = ["default-src 'none'", `script-src ${[decoder, finder, app].map(hash).join(' ')}`, `style-src ${hash(css)}`, 'worker-src blob:', "connect-src 'none'", "img-src 'none'", "form-action 'none'", "base-uri 'none'"].join('; ');
@@ -61,7 +61,7 @@ const out = process.argv[2];
 if (!out) put(join(root, 'dist/index.html'), page);
 else {
   put(join(out, 'index.html'), page);
-  for (const f of ['src/core.js', 'src/fixtures.js', 'src/lessons.js', 'src/rounds.js', 'src/worker.js', 'src/ui.js', 'src/style.css', 'build.mjs', 'tests/unit.mjs', 'tests/browser.mjs', 'README.md', 'LICENSE', '.gitignore'])
+  for (const f of ['src/core.js', 'src/fixtures.js', 'src/lessons.js', 'src/rounds.js', 'src/quiz.js', 'src/worker.js', 'src/ui.js', 'src/style.css', 'build.mjs', 'tests/unit.mjs', 'tests/browser.mjs', 'README.md', 'LICENSE', '.gitignore'])
     put(join(out, f), stamp(src(f)));
   for (const f of ['src/template.html', 'src/sheets.html']) put(join(out, f), stamp(src(f)));
   put(join(out, 'package.json'), JSON.stringify({ ...JSON.parse(src('package.json')), build, stamped: utc }, null, 2) + '\n');

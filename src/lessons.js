@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z */
+/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
 /* Lesson cards (plan sections 4a to 4c). One idea each. A statement of fact about the world carries a source.
    group: type = a row of 4a, trick = a row of 4b, note = 4c. sample: a harmless fixture, by name. */
 const SCAN_SOURCES = {
@@ -38,7 +38,14 @@ const SCAN_LESSONS = (() => {
     L('trick', 'urgent', 'Hurry up', 'letter', 'Text with a phone number', 'A notice says act now or lose your account.', 'It pushes you to act before you think.', 'A deadline, a threat or a prize.', 'Stop and slow down. Ask someone.', 'links'),
     L('trick', 'kids', 'Free game coins', 'chat', 'Free game coins link', 'A chat or video offers free game coins or a secret level.', 'It can open a page that asks for your game password.', 'Something free, from someone you do not know.', 'Do not scan. Show a grown-up.'),
 
-    L('note', 'passkey', 'A code built to resist tricks', 'screen', '', 'A computer shows a code to sign in with a passkey.', 'Your phone signs you in on that computer.', 'It is built to need your phone near the computer. The question is still who made the code.', 'Use it only if you started the sign-in.', 'passkey')
+    L('note', 'passkey', 'A code built to resist tricks', 'screen', '', 'A computer shows a code to sign in with a passkey.', 'Your phone signs you in on that computer.', 'It is built to need your phone near the computer. The question is still who made the code.', 'Use it only if you started the sign-in.', 'passkey'),
+
+    L('kid', 'k-ask', 'Ask first', 'phone', 'Ordinary web link', 'You see a code.', 'It can open a page on a phone.', 'You do not know who made it.', 'Show a grown-up.'),
+    L('kid', 'k-free', 'Free game stuff', 'chat', 'Free game coins link', 'A video says you can get free coins.', 'It can ask for your game password.', 'It is free and from a stranger.', 'Do not scan. Show a grown-up.'),
+    L('kid', 'k-sticker', 'Sticker codes', 'meter', 'Parking meter sticker', 'A code is stuck on top of a sign.', 'It can take you to a bad page.', 'It has an edge you can feel.', 'Do not scan. Show a grown-up.'),
+    L('kid', 'k-join', 'Join my group', 'screen', 'Sign-in request', 'Someone says scan to join.', 'It can let them into your account.', 'You do not know them.', 'Say no. Show a grown-up.'),
+    L('kid', 'k-prize', 'You won', 'card', 'Pre-written text message', 'A paper says you won a prize.', 'It can send a text from the phone.', 'You did not enter a game.', 'Do not press send. Show a grown-up.'),
+    L('kid', 'k-box', 'Surprise box', 'parcel', 'Parcel notice link', 'A box comes that no one asked for.', 'A code in it can open a trick page.', 'It is a surprise with a code.', 'Give it to a grown-up.')
   ];
 })();
 /* Small drawings of each scene. Fixed markup written here, never from a scanned code. */

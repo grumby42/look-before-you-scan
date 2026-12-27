@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z */
+/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
 /* Fixtures: [name, payload, expected type, expected rule ids, sample?]
    sample = true  : harmless, uses reserved names and numbers only, drawn as a labeled picture in the page.
    sample = false : text-only test vector. It is never drawn as a code, because it uses a live format or service name. */
@@ -40,6 +40,10 @@ const SCAN_FIXTURES = (() => {
     ['Parcel notice link', 'http://short.test/parcel', 'link', ['URL-01', 'URL-04'], S],
     ['Work email sign-in link', 'https://example.invalid/verify', 'link', [], S],
     ['Free game coins link', 'https://free-coins.test/', 'link', [], S],
+
+    ['Class page link', 'https://example.org/class', 'link', [], S],
+    ['Photo album link', 'https://example.com/album', 'link', [], S],
+    ['Museum guide link', 'https://example.org/guide', 'link', [], S],
 
     ['Real domain of a watched name', `https://www.${b}.test/`, 'link', [], T],
     ['Capital letters and stray blanks', '  HTTPS://EXAMPLE.COM/Menu\n', 'link', [], T],

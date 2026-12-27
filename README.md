@@ -10,7 +10,9 @@ A free, single-file web page that shows what a QR code would do, without opening
 - Names the type of code, says what a phone would do with it, lists warning signs, and gives one recommended action.
 - Seniors view uses large type with one line and one reason. Family view adds a question to talk about. Read aloud uses only voices that run on the device.
 - 24 short lesson cards, 23 of them with a harmless sample to inspect.
-- Spot the trap: 12 practice scenes. Kids mode has no camera, photo reading or outside links.
+- Spot the trap: each game shuffles 12 scenes with equal numbers of scan, check first and walk away, and replays missed ones.
+- Kids mode has its own lessons and nine-scene game, with no camera, photo reading or outside links.
+- A five-question before-and-after check. Only the two scores are stored, in the browser.
 - Three one-page printables and a 20 minute facilitator guide.
 - Analyst view adds parsed fields, rule IDs with evidence, defanged text and raw bytes.
 
@@ -20,7 +22,7 @@ It cannot prove that a code is harmless. It reads only what is written in the co
 
 ## Privacy
 
-Nothing leaves the device. There are no accounts, cookies, analytics or network requests, and a Content Security Policy tells the browser to block requests from the page's scripts. Only the chosen view and game progress are stored, in the browser.
+Nothing leaves the device. There are no accounts, cookies, analytics or network requests, and a Content Security Policy tells the browser to block requests from the page's scripts. Only the chosen view, game progress and check scores are stored, in the browser.
 
 ## Use it
 
@@ -48,4 +50,4 @@ One sign-in pattern (`wa.me/settings/linked_devices`) is not confirmed by its ma
 
 By Ted Gransbury. Made with AI assistance (Claude). MIT license. QR reading by [jsQR](https://github.com/cozmo/jsQR) 1.4.0, Apache License 2.0, included in `vendor/` and changed at build time to report codes it cannot fully read (see `build.mjs`).
 
-Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z
+Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z

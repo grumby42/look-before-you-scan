@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z */
+/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
 /* Rule engine tests: every fixture, coverage, sample safety and random hostile text. */
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -29,20 +29,24 @@ for (const [k, list] of Object.entries(levels)) { console.log(`reading grade, ${
 
 // The page never asks for sensors or reads device details (the camera for scanning is the one exception)
 const { readFileSync } = await import('node:fs');
-const own = ['core', 'ui', 'worker', 'lessons', 'rounds'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('');
+const own = ['core', 'ui', 'worker', 'lessons', 'rounds', 'quiz'].map(f => readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')).join('');
 ok(!/geolocation|DeviceMotion|DeviceOrientation|Notification|userAgent|sendBeacon|XMLHttpRequest|WebSocket|\bfetch\(/.test(own), 'page code touches a sensor, device detail or network call');
 eq(own.match(/getUserMedia\(/g).length, 1, 'one camera request only'); ok(/audio: false/.test(own));
 
 // Lessons: every row of plan sections 4a and 4b has a card with a harmless sample
 const { SCAN_LESSONS: L, SCAN_SOURCES: SRC, SCAN_SCENES: SC } = require('../src/lessons.js');
-eq([L.filter(l => l.group === 'type').length, L.filter(l => l.group === 'trick').length], [15, 8], 'card count');
+eq(['type', 'trick', 'kid'].map(g => L.filter(l => l.group === g).length), [15, 8, 6], 'card count');
+for (const l of L.filter(l => l.group === 'kid')) ok(/grown-up/.test(l.move), 'kid card does not end with a grown-up: ' + l.id);
 for (const l of L) { ok(l.see && l.does && l.tell && l.move && SC[l.scene], 'incomplete card ' + l.id); if (l.group !== 'note') ok(FIX.some(f => f.sample && f.name === l.sample), 'no harmless sample for ' + l.id); if (l.source) ok(SRC[l.source], 'bad source ' + l.id); }
 eq(new Set(L.map(l => l.id)).size, L.length, 'unique ids');
 const cards = L.flatMap(l => [l.see, l.does, l.tell, l.move]); console.log(`reading grade, lessons: ${grade(cards).toFixed(1)}`); ok(grade(cards) <= 6.5);
 
 // Spot the trap: at least ten scenes, each on a harmless sample
 const R = require('../src/rounds.js');
-ok(R.length >= 10, 'ten scenes');
+for (const [who, each] of [['adult', 4], ['kid', 3]]) for (const best of ['go', 'check', 'leave']) ok(R.filter(r => (r.who === who || r.who === 'both') && r.best === best).length >= each, `not enough ${best} scenes for ${who}`);
+for (const r of R.filter(r => r.who !== 'adult')) ok(!/bank|crypto|work email|password/i.test(r.story + r.why), 'grown-up topic in a kid scene: ' + r.story);
+for (const r of R.filter(r => r.best === 'go')) eq(SCAN.inspect(FIX.find(f => f.name === r.sample).text).verdict.level, 'none', 'a scan-it scene shows a warning: ' + r.story);
+const QZ = require('../src/quiz.js'); ok(QZ.length === 5 && QZ.every(([q, a, i]) => q && a.length === 3 && a[i]) && new Set(QZ.map(q => q[2])).size === 3, 'quiz shape and mixed answer positions');
 for (const r of R) ok(SC[r.scene] && ['go', 'check', 'leave'].includes(r.best) && r.story && r.why && FIX.some(f => f.sample && f.name === r.sample), 'bad round ' + r.story);
 ok(grade(R.flatMap(r => [r.story, r.why])) <= 6.5, 'game wording reads above grade 6');
 

@@ -1,4 +1,4 @@
-/* Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z */
+/* Build SCAN-20261227-0612Z | Stamped 2026-12-27T06:12:27Z */
 /* Look Before You Scan: classifier and rule engine.
    Pure functions. No page access, no network, no storage. Input is always treated as hostile text. */
 const SCAN = (() => {
