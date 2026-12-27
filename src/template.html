@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Build SCAN-20261227-0601Z | Stamped 2026-12-27T06:01:00Z -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@csp">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look Before You Scan</title>
+<meta name="claude:search" content="An offline QR code inspector. A person picks a photo or a training sample, and the page explains in plain words what the code would do, without opening it. Blue parking-sign look with a drawn meter. Also called a QR code safety checker.">
+<style>@css</style>
+</head>
+<body>
+<a class="skip" href="#answer">Skip to the result</a>
+<div id="inspector">
+<section class="hero"><div class="wrap">
+  <div class="copy">
+    <h1>Look before you scan</h1>
+    <p>A QR code is a link from a stranger until you know who put it there. See what a code would do, without opening it.</p>
+    <div class="row">
+      <button id="choose" class="main" type="button">Choose a photo</button>
+      <button id="start" class="ghost" type="button">Use the camera</button>
+    </div>
+    <input id="file" type="file" accept="image/*" aria-label="Choose a photo of a QR code" hidden>
+    <p class="fine">Pictures stay on this device. This page sends nothing anywhere. On a computer you can also paste a screenshot.</p>
+  </div>
+  <svg viewBox="0 0 340 330" role="img" aria-label="A parking meter with a second QR code sticker peeling away over the first one">
+    <path d="M0 330V292h340v38z" fill="#07337d"/><ellipse cx="176" cy="296" rx="92" ry="9" fill="#052a68"/>
+    <path d="M155 210h34v86h-34z" fill="#9fb2cf"/><path d="M175 210h14v86h-14z" fill="#7b91b3"/>
+    <path d="M72 98a100 84 0 0 1 200 0v112a16 16 0 0 1-16 16H88a16 16 0 0 1-16-16z" fill="#dfe7f3"/>
+    <path d="M238 38a100 84 0 0 1 34 60v112a16 16 0 0 1-16 16h-18z" fill="#b7c5dc"/>
+    <path d="M104 88a68 50 0 0 1 136 0z" fill="#10203a"/><path d="M116 82a56 38 0 0 1 60-32z" fill="#2b4470"/>
+    <path d="M124 104h96v96h-96z" fill="#fff"/>
+    <path d="M132 112h26v26h-26zm54 0h26v26h-26zm-54 54h26v26h-26z" fill="#10203a"/><path d="M139 119h12v12h-12zm54 0h12v12h-12zm-54 54h12v12h-12z" fill="#fff"/>
+    <g transform="rotate(9 176 150)"><path d="M136 112h96v70l-26 26h-70z" fill="#8595ae"/><path d="M130 106h96v70l-26 26h-70z" fill="#ff6a3d"/>
+    <path d="M139 115h24v24h-24zm54 0h24v24h-24zm-54 54h24v24h-24zm32-52h8v8h-8zm8 14h8v8h-8zm-8 16h8v8h-8zm16 4h8v8h-8zm14-2h8v8h-8zm-60 4h8v8h-8zm16 0h8v8h-8zm28 16h8v8h-8zm-10 14h8v8h-8z" fill="#fff"/><path d="M146 122h10v10h-10zm54 0h10v10h-10zm-54 54h10v10h-10z" fill="#ff6a3d"/>
+    <path d="M226 176l-26 26 2-22z" fill="#ffd2c2"/></g>
+  </svg>
+</div></section>
+<section id="camera" hidden><video id="video" playsinline muted aria-label="Camera view"></video><button id="stop" class="main" type="button">Turn the camera off</button></section>
+<main class="wrap">
+  <div id="answer">
+    <p id="kidnote" class="act">Kids mode uses practice codes only. Ask a grown-up before you scan a real one.</p>
+    <p id="status" role="status" aria-live="polite">Choose a photo, use the camera, or try a training sample.</p>
+    <label class="switch">Show results for <select id="view"><option value="standard">Everyone</option><option value="kids">Kids</option><option value="senior">Seniors (large type)</option><option value="family">Families</option><option value="analyst">Analysts (technical)</option></select></label>
+    <div id="results" tabindex="-1" role="region" aria-label="Results"></div>
+    <button id="again" class="solid" type="button" hidden>Check another code</button>
+  </div>
+  <section class="how"><h2>Three rules for any code</h2><ol><li>Who put this here?</li><li>Read the address before you tap.</li><li>Never type a password, pay, or install after a scan. If you are unsure, ask someone.</li></ol></section>
+  <section class="after"><h2>What happens after you tap</h2>
+    <p>A QR code cannot collect anything by itself. It is printed text. The risk starts when you open what it points to. The screens below are drawings. Nothing here asks your phone for anything or reads anything about you.</p>
+    <ol class="stages">
+      <li><h3>Just opening a page</h3><div class="mock" role="img" aria-label="Drawing of a web page that has already loaded"><b>Parcel on hold</b><i></i><i></i></div><p>The site can see your internet address, which hints at your area. It can see your kind of phone, browser, language and screen size. A code made just for you can show that you scanned it, and when. Some phones also share how the phone moves without asking.</p></li>
+      <li><h3>If you tap Allow</h3><div class="mock" role="img" aria-label="Drawing of a pop-up asking for your location"><b>"Example site" wants to know your location</b><span>Don't allow</span><span>Allow</span></div><p>A page can then get your exact location, camera or microphone, or send you alerts. A scam makes up a reason. Tap Don't Allow.</p></li>
+      <li><h3>If you type it in</h3><div class="mock" role="img" aria-label="Drawing of a form asking for a password and card number"><b>Sign in to continue</b><em>Password</em><em>Card number</em></div><p>Names, passwords, card numbers and one-time codes go straight to whoever made the page. Close it.</p></li>
+      <li><h3>If you install something</h3><div class="mock" role="img" aria-label="Drawing of a pop-up offering to install an app"><b>Install "Example Tracker"?</b><span>Cancel</span><span>Install</span></div><p>An app can ask for much more, such as contacts, messages and files. Never install from a code.</p></li>
+    </ol>
+    <p><strong>Already tapped Allow?</strong> Close the page. Open your browser's site settings and remove the permission. If you typed a password, change it. If you gave card details, call your bank.</p>
+  </section>
+  <section class="game" aria-labelledby="gameh"><h2 id="gameh">Spot the trap</h2><p id="score" role="status"></p><p class="grownup">Kids: show a grown-up before you scan any real code.</p>
+    <div id="round"></div><div class="row choices" id="choices" role="group" aria-label="What would you do?"><button type="button" class="solid" data-pick="go">Scan it</button><button type="button" class="solid" data-pick="check">Check first</button><button type="button" class="solid" data-pick="leave">Walk away</button></div>
+    <div id="reveal" aria-live="polite"></div>
+    <div class="row"><button type="button" id="next" class="solid" hidden>Next scene</button><button type="button" id="reset" class="plain">Clear my progress</button></div></section>
+  <section class="lessons"><h2>Short lessons</h2><p>Each takes under a minute. Tap one to open it.</p><p class="grownup">Kids: after each lesson, show a grown-up.</p>@lessons</section>
+  <nav class="printables" aria-label="Printables"><h2>Print and share</h2><p><a href="#print-fridge">Fridge card</a> <a href="#print-family">Family rules sheet</a> <a href="#print-workshop">One-page handout</a> <a href="#facilitator">Facilitator guide</a></p></nav>
+  <section class="samples"><h2>Try a training sample</h2><p id="samplenote">These codes are harmless. Every name and number in them is made up or reserved for examples.</p>
+    <div class="row"><select id="pick" aria-label="Training sample" aria-describedby="samplenote"></select><button id="try" class="solid" type="button">Inspect this sample</button></div>
+    <div id="sampleart"></div></section>
+</main>
+</div>
+@sheets
+<main id="selftest" class="wrap" hidden><h1>Self-test</h1><p id="testsum" role="status">Not run</p><table><thead><tr><th>Result</th><th>Check</th><th>Detail</th></tr></thead><tbody id="testrows"></tbody></table><p><a href="#">Back to the inspector</a></p></main>
+<footer><div class="wrap">
+  <p>This page cannot prove that a code is harmless. It reads what is written in the code, and cannot see where a link forwards you.</p>
+  <p class="adults">Report fraud in the US at <a href="https://reportfraud.ftc.gov" rel="noreferrer noopener" target="_blank">ReportFraud.ftc.gov</a>. Further reading for adults: <a href="https://www.ic3.gov/CSA/2026/260108.pdf" rel="noreferrer noopener" target="_blank">FBI advisory on what QR phishing pages collect</a>, <a href="https://developer.mozilla.org/docs/Using_geolocation" rel="noreferrer noopener" target="_blank">how location permission works</a>, and <a href="https://consumer.ftc.gov/consumer-alerts/2023/12/scammers-hide-harmful-links-qr-codes-steal-your-information" rel="noreferrer noopener" target="_blank">FTC alert on harmful links in QR codes</a>.</p>
+  <p>By Ted Gransbury. Made with AI assistance (Claude). MIT license. QR reading by jsQR 1.4.0, Apache License 2.0.</p>
+  <p>Build @build. Built @utc. Last reviewed 2026-12-27.</p>
+</div></footer>
+<script id="decoder">@decoder</script>
+<script id="finder">@finder</script>
+<script>@app</script>
+<!-- jsQR 1.4.0 license:
+@license
+-->
+</body>
+</html>
